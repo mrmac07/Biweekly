@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Bi-Weekly Cleaning Inspection — Mobile Outlook Builder</title>
+<style>
+  :root {
+    --bg: #f2f4f8;
+    --card: rgba(255, 255, 255, 0.92);
+    --card-border: rgba(15, 23, 42, 0.09);
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #007aff;
+    --primary-dark: #005ecb;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --radius: 16px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(180deg, #e7f0ff 0%, #f3f5f9 260px, #f2f4f8 100%);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    padding-bottom: calc(88px + var(--safe-bottom));
+  }
+
+  /* ================= HEADER ================= */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(242, 244, 248, 0.88);
+    border-bottom: 1px solid var(--card-border);
+    padding: 10px 14px 12px;
+  }
+
+  .header-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #007aff, #00b4ff);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 13px;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(0, 122, 255, 0.28);
+  }
+
+  .brand-text {
+    min-width: 0;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand p {
+    margin: 1px 0 0;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(22, 163, 74, 0.13);
+    color: #15803d;
+    flex-shrink: 0;
+  }
+
+  /* Full-width Segmented Control */
+  .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: rgba(15, 23, 42, 0.08);
+    padding: 3px;
+    border-radius: 12px;
+    gap: 4px;
+    width: 100%;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 9px 10px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+  }
+
+  .seg-btn.active {
+    background: #ffffff;
+    color: var(--primary);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
+  }
+
+  .badge-count {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(0, 122, 255, 0.12);
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  /* ================= MAIN CONTAINER ================= */
+  main {
+    max-width: 680px;
+    margin: 12px auto 0;
+    padding: 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px;
+    width: 100%;
+  }
+
+  /* Compact Meta Summary Bar */
+  .meta-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .meta-summary-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.35;
+  }
+
+  .meta-summary-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .meta-fields {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--card-border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .meta-fields.hidden { display: none; }
+
+  label.field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  /* 16px prevents iOS/Android auto-zoom */
+  input[type="text"], input[type="date"], select {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: #ffffff;
+    font-size: 16px;
+    color: var(--text);
+    outline: none;
+    min-height: 44px;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+  }
+
+  /* Buttons */
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    transition: transform 0.1s, opacity 0.15s;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn:disabled { opacity: 0.35; pointer-events: none; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-dark { background: #0f172a; color: #fff; }
+  .btn-outline {
+    background: #ffffff;
+    color: var(--text);
+    border: 1px solid rgba(15, 23, 42, 0.14);
+  }
+  .btn-danger-soft {
+    background: rgba(220, 38, 38, 0.11);
+    color: var(--danger);
+  }
+  .btn-sm {
+    padding: 7px 11px;
+    font-size: 12.5px;
+    border-radius: 10px;
+    min-height: 36px;
+  }
+
+  /* Add Area Bar */
+  .add-row-bar {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+  .add-row-bar input { flex: 1; min-width: 0; }
+  .add-row-bar .btn { flex-shrink: 0; padding: 0 16px; }
+
+  /* Swipeable Quick Area Chips */
+  .chips-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 10px 0 6px;
+    font-weight: 600;
+  }
+
+  .chips-wrap {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .chips-wrap::-webkit-scrollbar { display: none; }
+
+  .chip {
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 122, 255, 0.25);
+    background: #f0f7ff;
+    color: #0369a1;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chip:active { transform: scale(0.95); }
+
+  .card-actions-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  /* ================= AREA CARDS ================= */
+  .area-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .area-card {
+    background: #ffffff;
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 13px;
+    box-shadow: var(--shadow);
+    width: 100%;
+  }
+
+  .area-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .area-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    background: rgba(0, 122, 255, 0.1);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .area-controls {
+    display: flex;
+    gap: 5px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    border-radius: 9px;
+    font-size: 14px;
+  }
+
+  .area-name-input {
+    font-weight: 700 !important;
+    margin-bottom: 10px;
+  }
+
+  /* Photo Sections */
+  .photo-section {
+    border-radius: 13px;
+    padding: 11px;
+    margin-top: 9px;
+  }
+
+  .photo-section.conf {
+    background: rgba(22, 163, 74, 0.06);
+    border: 1px dashed rgba(22, 163, 74, 0.4);
+  }
+
+  .photo-section.nonconf {
+    background: rgba(220, 38, 38, 0.055);
+    border: 1px dashed rgba(220, 38, 38, 0.36);
+  }
+
+  .photo-sec-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .conf .photo-sec-label { color: #15803d; }
+  .nonconf .photo-sec-label { color: #b91c1c; }
+
+  .photo-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .thumb-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+
+  .thumb-item {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: #e2e8f0;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+  }
+
+  .thumb-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .thumb-del {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(15, 23, 42, 0.82);
+    color: #fff;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .empty-hint {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    padding: 4px 0;
+  }
+
+  /* ================= STICKY BOTTOM BAR ================= */
+  .bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    background: rgba(255, 255, 255, 0.94);
+    border-top: 1px solid var(--card-border);
+    padding: 10px 12px calc(10px + var(--safe-bottom));
+    box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  .bottom-bar-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 0.85fr;
+    gap: 8px;
+  }
+
+  .bottom-bar .btn {
+    padding: 10px 6px;
+    font-size: 13px;
+    min-height: 46px;
+  }
+
+  /* ================= EMAIL VIEW PREVIEW MODAL (ZERO HORIZONTAL SCROLL) ================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    background: rgba(15, 23, 42, 0.6);
+    display: none;
+    flex-direction: column;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .email-modal {
+    background: #ffffff;
+    width: 100%;
+    height: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .email-modal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 12px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--card-border);
+    flex-shrink: 0;
+  }
+
+  .email-modal-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .outlook-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #0078d4;
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .email-modal-title h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .email-meta-bar {
+    padding: 10px 12px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--card-border);
+    flex-shrink: 0;
+  }
+
+  .email-subject-text {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .email-submeta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .email-stats {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .view-switch {
+    display: inline-flex;
+    background: rgba(15, 23, 42, 0.08);
+    padding: 2px;
+    border-radius: 9px;
+    gap: 2px;
+  }
+
+  .view-switch button {
+    border: none;
+    background: transparent;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .view-switch button.active {
+    background: #ffffff;
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .email-body-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    background: #f1f5f9;
+    padding: 12px;
+  }
+
+  /* Mobile Stacked Email Preview */
+  .m-preview-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .m-preview-area-head {
+    background: #0f172a;
+    color: #ffffff;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  .m-preview-block {
+    padding: 10px;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .m-preview-badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .m-preview-badge.conf { background: #dcfce7; color: #166534; }
+  .m-preview-badge.nonconf { background: #fee2e2; color: #991b1b; }
+
+  .m-preview-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border: 1px solid #e2e8f0;
+  }
+  .m-preview-img:last-child { margin-bottom: 0; }
+
+  /* Responsive 3-Column Table Preview (Fits 100% phone width, NO horizontal scroll) */
+  .r-table-wrap {
+    background: #ffffff;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    width: 100%;
+  }
+
+  .r-outlook-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 11px;
+    color: #000000;
+  }
+
+  .r-outlook-table th, .r-outlook-table td {
+    border: 1px solid #000000;
+    padding: 5px 4px;
+    text-align: center;
+    vertical-align: top;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .r-outlook-table th {
+    font-weight: 700;
+    background: #f8fafc;
+    font-size: 11px;
+  }
+
+  .r-outlook-table td.area-col {
+    vertical-align: middle;
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  .r-outlook-table img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto 5px;
+    border-radius: 3px;
+  }
+
+  .email-modal-footer {
+    padding: 10px 12px calc(10px + var(--safe-bottom));
+    background: #f8fafc;
+    border-top: 1px solid var(--card-border);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .email-modal-footer .btn {
+    padding: 10px 6px;
+    font-size: 12.5px;
+  }
+
+  /* Photo Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 220;
+    background: rgba(0, 0, 0, 0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 100%;
+    max-height: 86vh;
+    border-radius: 10px;
+  }
+  .lightbox-close {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: calc(78px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: rgba(15, 23, 42, 0.94);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 260;
+    transition: transform 0.22s ease;
+    pointer-events: none;
+    white-space: nowrap;
+    max-width: 92vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .hidden-input { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">QC</div>
+        <div class="brand-text">
+          <h1>Bi-Weekly Cleaning Report</h1>
+          <p id="header-size-info">0 photos • HD Quality (1400px)</p>
+        </div>
+      </div>
+      <span class="status-pill" id="save-status">Saved</span>
+    </div>
+
+    <div class="segmented" role="tablist">
+      <button class="seg-btn active" id="tab-line1" onclick="switchLine('line1')">
+        Line 1 <span class="badge-count" id="count-line1">0</span>
+      </button>
+      <button class="seg-btn" id="tab-line2" onclick="switchLine('line2')">
+        Line 2 <span class="badge-count" id="count-line2">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- REPORT DETAILS (COMPACT & COLLAPSIBLE) -->
+  <section class="card">
+    <div class="meta-summary-row">
+      <div>
+        <div class="meta-summary-text" id="meta-summary-text">Line 1 • Day shift • Pioneer</div>
+        <div class="meta-summary-sub">Saved locally until you tap Reset</div>
+      </div>
+      <button class="btn btn-outline btn-sm" id="meta-edit-btn" onclick="toggleMeta()">Edit</button>
+    </div>
+
+    <div class="meta-fields hidden" id="meta-fields">
+      <div>
+        <label class="field-label" for="report-date">Inspection Date</label>
+        <input type="date" id="report-date" onchange="updateMeta()">
+      </div>
+      <div>
+        <label class="field-label" for="report-shift">Shift</label>
+        <select id="report-shift" onchange="updateMeta()">
+          <option value="Day shift">Day shift</option>
+          <option value="Night shift">Night shift</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="plant-name">Location (for Outlook Subject)</label>
+        <input type="text" id="plant-name" value="Pioneer" onchange="updateMeta()">
+      </div>
+    </div>
+  </section>
+
+  <!-- ADD PRODUCTION AREA -->
+  <section class="card">
+    <label class="field-label" for="new-area-input">Enter Production Area</label>
+    <div class="add-row-bar">
+      <input type="text" id="new-area-input" placeholder="e.g. Line 1 Level 1 – Packing" onkeydown="if(event.key==='Enter') addAreaFromInput()">
+      <button class="btn btn-primary" onclick="addAreaFromInput()">+ Add</button>
+    </div>
+
+    <div class="chips-label">Quick Add (swipe left/right):</div>
+    <div class="chips-wrap" id="quick-chips"></div>
+
+    <div class="card-actions-row">
+      <button class="btn btn-outline btn-sm" onclick="loadDefaultAreas()">Load All Default Areas</button>
+      <button class="btn btn-danger-soft btn-sm" onclick="resetCurrentLine()">Reset <span id="reset-line-label">Line 1</span></button>
+    </div>
+  </section>
+
+  <!-- PRODUCTION AREAS LIST -->
+  <section class="area-list" id="area-list"></section>
+</main>
+
+<!-- STICKY BOTTOM BAR -->
+<nav class="bottom-bar" aria-label="Actions">
+  <div class="bottom-bar-inner">
+    <button class="btn btn-primary" onclick="openEmailPreview()">✉️ Email Preview</button>
+    <button class="btn btn-dark" onclick="downloadZipPackage()">📦 ZIP</button>
+    <button class="btn btn-success" onclick="downloadEmlOnly()">📧 .eml</button>
+  </div>
+</nav>
+
+<!-- FULL-SCREEN MOBILE EMAIL PREVIEW MODAL -->
+<div class="modal-backdrop" id="email-modal-backdrop">
+  <div class="email-modal" role="dialog" aria-modal="true" aria-label="Email Preview">
+    <div class="email-modal-top">
+      <div class="email-modal-title">
+        <div class="outlook-dot">O</div>
+        <h2>Email Preview</h2>
+      </div>
+      <button class="btn btn-danger-soft btn-sm" onclick="closeEmailPreview()">✕ Close</button>
+    </div>
+
+    <div class="email-meta-bar">
+      <div class="email-subject-text" id="modal-email-subject"></div>
+      <div class="email-submeta-row">
+        <span class="email-stats" id="modal-email-summary">0 areas • 0 photos</span>
+        <div class="view-switch">
+          <button id="btn-view-mobile" class="active" onclick="setPreviewMode('mobile')">Mobile View</button>
+          <button id="btn-view-table" onclick="setPreviewMode('table')">Table View</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="email-body-scroll" id="modal-email-body"></div>
+
+    <div class="email-modal-footer">
+      <button class="btn btn-primary" onclick="downloadZipPackage()">📦 ZIP</button>
+      <button class="btn btn-dark" onclick="downloadEmlOnly()">📧 .eml</button>
+      <button class="btn btn-success" onclick="copyTableForOutlook()">📋 Copy</button>
+    </div>
+  </div>
+</div>
+
+<!-- PHOTO LIGHTBOX -->
+<div class="lightbox" id="photo-lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">&times;</button>
+  <img id="lightbox-img" src="" alt="Full Photo">
+</div>
+
+<div class="toast" id="toast">Saved</div>
+
+<script>
+// ======================== HIGH-QUALITY PHOTO SETTINGS ========================
+// Designed for 30–40 photos totaling ~10–18 MB so quality stays crisp without breaking
+const PHOTO_MAX_EDGE = 1400; // px on longest side
+const PHOTO_JPEG_QUALITY = 0.88; // 88% high-quality JPEG
+
+const DEFAULT_AREAS = {
+  line1: [
+    "Line 1 Level 1 – Packing",
+    "Line 1 Level 2 – 25 kg dumping",
+    "Line 1 Level 2 – Bulk bag and Bulk bin room",
+    "Line 1 Level 2 – Mixer room",
+    "Line 1 Debagging room",
+    "Line 1 Level 1 – Transporter Room",
+    "Line 1 Level 1 – Paper bag room",
+    "L1 MAGNETIC RESIDUE"
+  ],
+  line2: [
+    "Line 2 Level 1 – Packing",
+    "Line 2 Level 2 – 25 kg dumping",
+    "Line 2 Level 2 – Bulk bag and Bulk bin room",
+    "Line 2 Level 2 – Mixer room",
+    "Line 2 Debagging room",
+    "Line 2 Level 1 – Transporter Room",
+    "Line 2 Level 1 – Paper bag room",
+    "L2 MAGNETIC RESIDUE"
+  ]
+};
+
+let activeLine = 'line1';
+let previewMode = 'mobile'; // 'mobile' | 'table'
+let db = null;
+
+function haptic(ms = 10) {
+  if (navigator.vibrate) {
+    try { navigator.vibrate(ms); } catch (_) {}
+  }
+}
+
+function createEmptyLineState(lineKey) {
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+  return {
+    lineKey,
+    date: `${yyyy}-${mm}-${dd}`,
+    shift: 'Day shift',
+    plant: 'Pioneer',
+    rows: []
+  };
+}
+
+let state = {
+  line1: createEmptyLineState('line1'),
+  line2: createEmptyLineState('line2')
+};
+
+// ======================== INDEXEDDB PERSISTENCE ========================
+const DB_NAME = 'BiWeeklyCleaningOutlookDB_v1';
+const STORE_NAME = 'lines';
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains(STORE_NAME)) {
+        database.createObjectStore(STORE_NAME, { keyPath: 'lineKey' });
+      }
+    };
+    req.onsuccess = (e) => resolve(e.target.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+async function loadAllFromDB() {
+  db = await openDB();
+  return new Promise((resolve) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const store = tx.objectStore(STORE_NAME);
+    const req1 = store.get('line1');
+    const req2 = store.get('line2');
+    req1.onsuccess = () => { if (req1.result) state.line1 = req1.result; };
+    req2.onsuccess = () => { if (req2.result) state.line2 = req2.result; };
+    tx.oncomplete = () => resolve();
+  });
+}
+
+function saveLineToDB(lineKey) {
+  if (!db) return;
+  const pill = document.getElementById('save-status');
+  if (pill) pill.textContent = 'Saving...';
+  const tx = db.transaction(STORE_NAME, 'readwrite');
+  tx.objectStore(STORE_NAME).put(state[lineKey]);
+  tx.oncomplete = () => {
+    if (pill) pill.textContent = 'Saved';
+  };
+}
+
+// ======================== HIGH-QUALITY IMAGE COMPRESSION ========================
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        if (w > PHOTO_MAX_EDGE || h > PHOTO_MAX_EDGE) {
+          if (w >= h) {
+            h = Math.round((h * PHOTO_MAX_EDGE) / w);
+            w = PHOTO_MAX_EDGE;
+          } else {
+            w = Math.round((w * PHOTO_MAX_EDGE) / h);
+            h = PHOTO_MAX_EDGE;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', PHOTO_JPEG_QUALITY);
+        resolve({
+          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          dataUrl,
+          width: w,
+          height: h,
+          name: (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg'
+        });
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function getLineStats(lineObj) {
+  let photos = 0;
+  let totalBytes = 0;
+  lineObj.rows.forEach(r => {
+    r.conformance.forEach(p => {
+      photos++;
+      totalBytes += Math.round(((p.dataUrl.split(',')[1] || '').length * 3) / 4);
+    });
+    r.nonConformance.forEach(p => {
+      photos++;
+      totalBytes += Math.round(((p.dataUrl.split(',')[1] || '').length * 3) / 4);
+    });
+  });
+  // Estimate .eml size (~1.35x raw image bytes due to base64 MIME encoding)
+  const emlMB = ((totalBytes * 1.35) / (1024 * 1024)).toFixed(1);
+  return { photos, totalBytes, emlMB };
+}
+
+// ======================== UI ACTIONS ========================
+function toggleMeta() {
+  const fields = document.getElementById('meta-fields');
+  const btn = document.getElementById('meta-edit-btn');
+  const isHidden = fields.classList.toggle('hidden');
+  btn.textContent = isHidden ? 'Edit' : 'Done';
+}
+
+function switchLine(lineKey) {
+  haptic(8);
+  activeLine = lineKey;
+  document.getElementById('tab-line1').classList.toggle('active', lineKey === 'line1');
+  document.getElementById('tab-line2').classList.toggle('active', lineKey === 'line2');
+  renderAll();
+}
+
+function updateMeta() {
+  const cur = state[activeLine];
+  cur.date = document.getElementById('report-date').value;
+  cur.shift = document.getElementById('report-shift').value;
+  cur.plant = document.getElementById('plant-name').value.trim() || 'Pioneer';
+  saveLineToDB(activeLine);
+  updateMetaSummary();
+}
+
+function updateMetaSummary() {
+  const cur = state[activeLine];
+  const label = activeLine === 'line1' ? 'Line 1' : 'Line 2';
+  const parts = (cur.date || '').split('-');
+  const ddmmyyyy = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : cur.date;
+  document.getElementById('meta-summary-text').textContent = `${label} • ${ddmmyyyy} • ${cur.shift} • ${cur.plant}`;
+}
+
+function addArea(areaName) {
+  const name = (areaName || '').trim();
+  if (!name) {
+    showToast('Please enter a Production Area name');
+    return;
+  }
+  haptic(12);
+  state[activeLine].rows.push({
+    id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    area: name,
+    conformance: [],
+    nonConformance: []
+  });
+  saveLineToDB(activeLine);
+  renderAll();
+  showToast('Added: ' + name);
+}
+
+function addAreaFromInput() {
+  const inp = document.getElementById('new-area-input');
+  addArea(inp.value);
+  inp.value = '';
+}
+
+function loadDefaultAreas() {
+  haptic(12);
+  const cur = state[activeLine];
+  const existing = new Set(cur.rows.map(r => r.area.toLowerCase()));
+  let added = 0;
+  DEFAULT_AREAS[activeLine].forEach(area => {
+    if (!existing.has(area.toLowerCase())) {
+      cur.rows.push({
+        id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        area,
+        conformance: [],
+        nonConformance: []
+      });
+      added++;
+    }
+  });
+  saveLineToDB(activeLine);
+  renderAll();
+  showToast(added > 0 ? `Loaded ${added} default areas` : 'All default areas already added');
+}
+
+function updateAreaName(rowId, val) {
+  const row = state[activeLine].rows.find(r => r.id === rowId);
+  if (row) {
+    row.area = val;
+    saveLineToDB(activeLine);
+  }
+}
+
+function moveRow(idx, dir) {
+  haptic(8);
+  const rows = state[activeLine].rows;
+  const target = idx + dir;
+  if (target < 0 || target >= rows.length) return;
+  [rows[idx], rows[target]] = [rows[target], rows[idx]];
+  saveLineToDB(activeLine);
+  renderAll();
+}
+
+function deleteRow(rowId) {
+  if (!confirm('Remove this production area and all its photos?')) return;
+  haptic(15);
+  state[activeLine].rows = state[activeLine].rows.filter(r => r.id !== rowId);
+  saveLineToDB(activeLine);
+  renderAll();
+}
+
+async function handlePhotoUpload(rowId, bucket, files) {
+  if (!files || !files.length) return;
+  const row = state[activeLine].rows.find(r => r.id === rowId);
+  if (!row) return;
+  showToast(`Processing ${files.length} photo(s) in HD...`);
+  for (const f of Array.from(files)) {
+    try {
+      const compressed = await compressImageFile(f);
+      row[bucket].push(compressed);
+    } catch (err) {
+      console.error(err);
+    }
+  }
+  haptic(15);
+  saveLineToDB(activeLine);
+  renderAll();
+  showToast(`Added ${files.length} HD photo(s)`);
+}
+
+function deletePhoto(rowId, bucket, photoId) {
+  const row = state[activeLine].rows.find(r => r.id === rowId);
+  if (!row) return;
+  haptic(10);
+  row[bucket] = row[bucket].filter(p => p.id !== photoId);
+  saveLineToDB(activeLine);
+  renderAll();
+}
+
+function resetCurrentLine() {
+  const label = activeLine === 'line1' ? 'Line 1' : 'Line 2';
+  if (!confirm(`RESET ${label}?\nAll areas and photos for ${label} will be permanently deleted.`)) return;
+  if (!confirm(`Confirm again: Wipe all saved data for ${label}?`)) return;
+  haptic(25);
+  state[activeLine] = createEmptyLineState(activeLine);
+  saveLineToDB(activeLine);
+  renderAll();
+  showToast(`${label} has been reset`);
+}
+
+// ======================== EMAIL PREVIEW MODAL (100% MOBILE FIT) ========================
+function openEmailPreview() {
+  haptic(10);
+  renderEmailPreviewModal();
+  document.getElementById('email-modal-backdrop').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeEmailPreview() {
+  document.getElementById('email-modal-backdrop').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function setPreviewMode(mode) {
+  haptic(8);
+  previewMode = mode;
+  document.getElementById('btn-view-mobile').classList.toggle('active', mode === 'mobile');
+  document.getElementById('btn-view-table').classList.toggle('active', mode === 'table');
+  renderEmailPreviewModal();
+}
+
+function renderEmailPreviewModal() {
+  const cur = state[activeLine];
+  const stats = getLineStats(cur);
+  document.getElementById('modal-email-subject').textContent = getReportSubject();
+  document.getElementById('modal-email-summary').textContent =
+    `${cur.rows.length} area(s) • ${stats.photos} photo(s) • ~${stats.emlMB} MB`;
+
+  const bodyEl = document.getElementById('modal-email-body');
+
+  if (cur.rows.length === 0) {
+    bodyEl.innerHTML = `<div style="text-align:center; padding:40px 16px; color:#64748b; font-size:14px;">No production areas added yet.</div>`;
+    return;
+  }
+
+  if (previewMode === 'mobile') {
+    // Stacked full-width mobile view — crystal clear, zero horizontal scroll
+    bodyEl.innerHTML = cur.rows.map((row, idx) => `
+      <div class="m-preview-card">
+        <div class="m-preview-area-head">${idx + 1}. ${escapeHtml(row.area)}</div>
+        <div class="m-preview-block">
+          <span class="m-preview-badge conf">Conformance photo (cleaned areas) — ${row.conformance.length}</span>
+          ${row.conformance.length
+            ? row.conformance.map(p => `<img class="m-preview-img" src="${p.dataUrl}" onclick="openLightbox('${p.dataUrl}')" alt="Conformance">`).join('')
+            : `<div class="empty-hint">No conformance photos</div>`}
+        </div>
+        <div class="m-preview-block">
+          <span class="m-preview-badge nonconf">Non- Conformance photos — ${row.nonConformance.length}</span>
+          ${row.nonConformance.length
+            ? row.nonConformance.map(p => `<img class="m-preview-img" src="${p.dataUrl}" onclick="openLightbox('${p.dataUrl}')" alt="Non-Conformance">`).join('')
+            : `<div class="empty-hint">No non-conformance photos</div>`}
+        </div>
+      </div>
+    `).join('');
+  } else {
+    // 100%-width responsive 3-column table — exact Outlook structure, ZERO horizontal scroll
+    const rowsHtml = cur.rows.map(row => `
+      <tr>
+        <td class="area-col">${escapeHtml(row.area)}</td>
+        <td>
+          ${row.conformance.length
+            ? row.conformance.map(p => `<img src="${p.dataUrl}" onclick="openLightbox('${p.dataUrl}')" alt="">`).join('')
+            : '&nbsp;'}
+        </td>
+        <td>
+          ${row.nonConformance.length
+            ? row.nonConformance.map(p => `<img src="${p.dataUrl}" onclick="openLightbox('${p.dataUrl}')" alt="">`).join('')
+            : '&nbsp;'}
+        </td>
+      </tr>
+    `).join('');
+
+    bodyEl.innerHTML = `
+      <div class="r-table-wrap">
+        <table class="r-outlook-table">
+          <thead>
+            <tr>
+              <th style="width:24%;">Production Area</th>
+              <th style="width:44%;">Conformance photo<br>(cleaned areas)</th>
+              <th style="width:32%;">Non- Conformance photos</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>`;
+  }
+}
+
+// ======================== LIGHTBOX ========================
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('photo-lightbox').classList.add('open');
+}
+
+function closeLightbox() {
+  document.getElementById('photo-lightbox').classList.remove('open');
+}
+
+// ======================== MAIN RENDER ========================
+function renderAll() {
+  const cur = state[activeLine];
+  const label = activeLine === 'line1' ? 'Line 1' : 'Line 2';
+  const stats = getLineStats(cur);
+
+  document.getElementById('header-size-info').textContent =
+    `${stats.photos} photo(s) • ~${stats.emlMB} MB • HD (1400px)`;
+
+  document.getElementById('reset-line-label').textContent = label;
+  document.getElementById('report-date').value = cur.date;
+  document.getElementById('report-shift').value = cur.shift;
+  document.getElementById('plant-name').value = cur.plant;
+  updateMetaSummary();
+
+  document.getElementById('count-line1').textContent = state.line1.rows.length;
+  document.getElementById('count-line2').textContent = state.line2.rows.length;
+
+  // Quick chips
+  const chipsWrap = document.getElementById('quick-chips');
+  chipsWrap.innerHTML = '';
+  DEFAULT_AREAS[activeLine].forEach(area => {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.textContent = '+ ' + area;
+    btn.onclick = () => addArea(area);
+    chipsWrap.appendChild(btn);
+  });
+
+  // Area cards
+  const list = document.getElementById('area-list');
+  list.innerHTML = '';
+
+  if (cur.rows.length === 0) {
+    list.innerHTML = `
+      <div class="card" style="text-align:center; padding:26px 14px; color:var(--muted);">
+        <div style="font-weight:700; color:var(--text); margin-bottom:6px;">No Production Areas for ${label}</div>
+        <div style="font-size:13px;">Enter an area above, tap a quick chip, or tap <strong>Load All Default Areas</strong>.</div>
+      </div>`;
+  } else {
+    cur.rows.forEach((row, idx) => {
+      const card = document.createElement('div');
+      card.className = 'area-card';
+
+      const confThumbs = row.conformance.length
+        ? `<div class="thumb-grid">${row.conformance.map(p => `
+            <div class="thumb-item" onclick="openLightbox('${p.dataUrl}')">
+              <img src="${p.dataUrl}" alt="Conformance">
+              <button class="thumb-del" onclick="event.stopPropagation(); deletePhoto('${row.id}','conformance','${p.id}')">&times;</button>
+            </div>`).join('')}</div>`
+        : `<div class="empty-hint">No conformance photos yet</div>`;
+
+      const nonConfThumbs = row.nonConformance.length
+        ? `<div class="thumb-grid">${row.nonConformance.map(p => `
+            <div class="thumb-item" onclick="openLightbox('${p.dataUrl}')">
+              <img src="${p.dataUrl}" alt="Non-Conformance">
+              <button class="thumb-del" onclick="event.stopPropagation(); deletePhoto('${row.id}','nonConformance','${p.id}')">&times;</button>
+            </div>`).join('')}</div>`
+        : `<div class="empty-hint">No non-conformance photos yet</div>`;
+
+      card.innerHTML = `
+        <div class="area-top-bar">
+          <span class="area-badge">Area #${idx + 1}</span>
+          <div class="area-controls">
+            <button class="btn btn-outline icon-btn" title="Move up" onclick="moveRow(${idx}, -1)" ${idx===0?'disabled':''}>↑</button>
+            <button class="btn btn-outline icon-btn" title="Move down" onclick="moveRow(${idx}, 1)" ${idx===cur.rows.length-1?'disabled':''}>↓</button>
+            <button class="btn btn-danger-soft icon-btn" title="Remove" onclick="deleteRow('${row.id}')">✕</button>
+          </div>
+        </div>
+
+        <input type="text" class="area-name-input" value="${escapeHtml(row.area)}" oninput="updateAreaName('${row.id}', this.value)">
+
+        <!-- 1st: Conformance Photos -->
+        <div class="photo-section conf">
+          <span class="photo-sec-label">1. Conformance photo (cleaned areas) (${row.conformance.length})</span>
+          <div class="photo-actions">
+            <label class="btn btn-success btn-sm" style="cursor:pointer;">
+              📷 Take Photo
+              <input type="file" accept="image/*" capture="environment" class="hidden-input" onchange="handlePhotoUpload('${row.id}','conformance', this.files); this.value='';">
+            </label>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+              🖼 Upload
+              <input type="file" accept="image/*" multiple class="hidden-input" onchange="handlePhotoUpload('${row.id}','conformance', this.files); this.value='';">
+            </label>
+          </div>
+          ${confThumbs}
+        </div>
+
+        <!-- 2nd: Non-Conformance Photos -->
+        <div class="photo-section nonconf">
+          <span class="photo-sec-label">2. Non- Conformance photos (${row.nonConformance.length})</span>
+          <div class="photo-actions">
+            <label class="btn btn-danger-soft btn-sm" style="cursor:pointer; font-weight:700;">
+              📷 Take Photo
+              <input type="file" accept="image/*" capture="environment" class="hidden-input" onchange="handlePhotoUpload('${row.id}','nonConformance', this.files); this.value='';">
+            </label>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+              🖼 Upload
+              <input type="file" accept="image/*" multiple class="hidden-input" onchange="handlePhotoUpload('${row.id}','nonConformance', this.files); this.value='';">
+            </label>
+          </div>
+          ${nonConfThumbs}
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+}
+
+// ======================== OUTLOOK TABLE EXPORT (EXACT 3-COLUMN TEMPLATE) ========================
+function buildOutlookTableHtml(mode = 'cid') {
+  const cur = state[activeLine];
+  const cidAttachments = [];
+  let imgCounter = 1;
+
+  function renderImgCell(photos, displayWidth) {
+    if (!photos.length) return '&nbsp;';
+    return photos.map(p => {
+      const cid = `image${String(imgCounter).padStart(3, '0')}.jpg`;
+      imgCounter++;
+      const w = displayWidth;
+      const h = p.width && p.height ? Math.round((w * p.height) / p.width) : Math.round(w * 0.75);
+      if (mode === 'cid') {
+        cidAttachments.push({ cid, dataUrl: p.dataUrl });
+      }
+      const src = mode === 'cid' ? `cid:${cid}` : p.dataUrl;
+      return `<p style="margin:4pt 0;text-align:center;"><img width="${w}" height="${h}" style="width:${w}px;height:${h}px;display:block;margin:0 auto;border:0;" src="${src}" alt=""></p>`;
+    }).join('');
+  }
+
+  const rowsHtml = cur.rows.map(row => `
+    <tr>
+      <td width="140" valign="middle" style="width:105pt;border:1.0pt solid #000000;border-top:none;padding:6pt 6pt;font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000000;text-align:center;vertical-align:middle;">
+        <b>${escapeHtml(row.area)}</b>
+      </td>
+      <td width="600" valign="top" style="width:450pt;border:1.0pt solid #000000;border-top:none;border-left:none;padding:6pt 6pt;text-align:center;vertical-align:top;">
+        ${renderImgCell(row.conformance, 560)}
+      </td>
+      <td width="380" valign="top" style="width:285pt;border:1.0pt solid #000000;border-top:none;border-left:none;padding:6pt 6pt;text-align:center;vertical-align:top;">
+        ${renderImgCell(row.nonConformance, 350)}
+      </td>
+    </tr>`).join('');
+
+  const tableHtml = `<table border="0" cellspacing="0" cellpadding="0" width="1120" style="width:840pt;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;font-family:Calibri,Arial,sans-serif;">
+  <tr>
+    <td width="140" style="width:105pt;border:1.0pt solid #000000;padding:6pt 6pt;text-align:center;font-family:Calibri,Arial,sans-serif;font-size:11pt;font-weight:bold;color:#000000;">
+      Production Area
+    </td>
+    <td width="600" style="width:450pt;border:1.0pt solid #000000;border-left:none;padding:6pt 6pt;text-align:center;font-family:Calibri,Arial,sans-serif;font-size:11pt;font-weight:bold;color:#000000;">
+      Conformance photo<br>(cleaned areas)
+    </td>
+    <td width="380" style="width:285pt;border:1.0pt solid #000000;border-left:none;padding:6pt 6pt;text-align:center;font-family:Calibri,Arial,sans-serif;font-size:11pt;font-weight:bold;color:#000000;">
+      Non- Conformance photos
+    </td>
+  </tr>
+  ${rowsHtml}
+</table>`;
+
+  return { tableHtml, cidAttachments };
+}
+
+function getReportSubject() {
+  const cur = state[activeLine];
+  const lineLabel = activeLine === 'line1' ? 'Line 1' : 'Line 2';
+  const parts = (cur.date || '').split('-');
+  const ddmmyyyy = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : cur.date;
+  return `${lineLabel} Bi Weekly Cleaning Inspection Report at ${cur.plant || 'Pioneer'} - (${ddmmyyyy} - ${cur.shift})`;
+}
+
+function getSafeFileName() {
+  return getReportSubject().replace(/[\\/:*?"<>|]/g, '-');
+}
+
+function wrapBase64(b64) {
+  return b64.replace(/(.{76})/g, '$1\r\n');
+}
+
+function buildOutlookEmlString() {
+  const subject = getReportSubject();
+  const { tableHtml, cidAttachments } = buildOutlookTableHtml('cid');
+  const boundary = '----=_NextPart_QC_' + Date.now().toString(16);
+
+  const fullHtml = `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="margin:0;padding:8px;font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000000;">
+${tableHtml}
+</body>
+</html>`;
+
+  const htmlB64 = wrapBase64(btoa(unescape(encodeURIComponent(fullHtml))));
+
+  let eml = '';
+  eml += `X-Unsent: 1\r\n`;
+  eml += `Subject: ${subject}\r\n`;
+  eml += `MIME-Version: 1.0\r\n`;
+  eml += `Content-Type: multipart/related; boundary="${boundary}"; type="text/html"\r\n\r\n`;
+  eml += `--${boundary}\r\n`;
+  eml += `Content-Type: text/html; charset="utf-8"\r\n`;
+  eml += `Content-Transfer-Encoding: base64\r\n\r\n`;
+  eml += `${htmlB64}\r\n\r\n`;
+
+  cidAttachments.forEach(att => {
+    const rawB64 = att.dataUrl.split(',')[1] || '';
+    eml += `--${boundary}\r\n`;
+    eml += `Content-Type: image/jpeg; name="${att.cid}"\r\n`;
+    eml += `Content-Transfer-Encoding: base64\r\n`;
+    eml += `Content-ID: <${att.cid}>\r\n`;
+    eml += `Content-Disposition: inline; filename="${att.cid}"\r\n\r\n`;
+    eml += `${wrapBase64(rawB64)}\r\n\r\n`;
+  });
+
+  eml += `--${boundary}--\r\n`;
+  return eml;
+}
+
+function downloadEmlOnly() {
+  if (state[activeLine].rows.length === 0) {
+    showToast('Add at least one production area first');
+    return;
+  }
+  haptic(12);
+  showToast('Building Outlook .eml...');
+  setTimeout(() => {
+    const eml = buildOutlookEmlString();
+    const blob = new Blob([eml], { type: 'message/rfc822' });
+    triggerDownload(blob, getSafeFileName() + '.eml');
+    showToast('Downloaded Outlook .eml draft');
+  }, 50);
+}
+
+// ======================== PURE JS ZIP BUILDER ========================
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function createZipBlob(files) {
+  const enc = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  for (const f of files) {
+    const nameBytes = enc.encode(f.name);
+    const data = f.data;
+    const crc = crc32(data);
+
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.length, true);
+    lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+    localParts.push(lh, data);
+
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true);
+    cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    centralParts.push(ch);
+
+    offset += lh.length + data.length;
+  }
+
+  const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+}
+
+function dataUrlToUint8Array(dataUrl) {
+  const b64 = dataUrl.split(',')[1] || '';
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+
+function downloadZipPackage() {
+  const cur = state[activeLine];
+  if (cur.rows.length === 0) {
+    showToast('Add at least one production area first');
+    return;
+  }
+  haptic(15);
+  showToast('Building ZIP package...');
+  setTimeout(() => {
+    const enc = new TextEncoder();
+    const baseName = getSafeFileName();
+    const files = [];
+
+    // 1. Outlook .eml draft (with inline HD photos)
+    const emlStr = buildOutlookEmlString();
+    files.push({ name: `${baseName}.eml`, data: enc.encode(emlStr) });
+
+    // 2. Standalone HTML table
+    const { tableHtml } = buildOutlookTableHtml('preview');
+    const standaloneHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(baseName)}</title></head><body style="margin:16px;font-family:Calibri,Arial,sans-serif;">${tableHtml}</body></html>`;
+    files.push({ name: `${baseName}_Table.html`, data: enc.encode(standaloneHtml) });
+
+    // 3. Individual HD photos organized by area
+    cur.rows.forEach((row, rIdx) => {
+      const safeArea = row.area.replace(/[\\/:*?"<>|]/g, '_').slice(0, 45);
+      row.conformance.forEach((p, pIdx) => {
+        files.push({
+          name: `photos/${rIdx + 1}_${safeArea}/conformance_${pIdx + 1}.jpg`,
+          data: dataUrlToUint8Array(p.dataUrl)
+        });
+      });
+      row.nonConformance.forEach((p, pIdx) => {
+        files.push({
+          name: `photos/${rIdx + 1}_${safeArea}/non_conformance_${pIdx + 1}.jpg`,
+          data: dataUrlToUint8Array(p.dataUrl)
+        });
+      });
+    });
+
+    const zipBlob = createZipBlob(files);
+    triggerDownload(zipBlob, `${baseName}.zip`);
+    showToast('ZIP downloaded!');
+  }, 60);
+}
+
+// ======================== COPY TABLE ========================
+async function copyTableForOutlook() {
+  if (state[activeLine].rows.length === 0) {
+    showToast('Add at least one production area first');
+    return;
+  }
+  haptic(12);
+  const { tableHtml } = buildOutlookTableHtml('preview');
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      const blobHtml = new Blob([tableHtml], { type: 'text/html' });
+      const blobText = new Blob([tableHtml], { type: 'text/plain' });
+      await navigator.clipboard.write([new ClipboardItem({ 'text/html': blobHtml, 'text/plain': blobText })]);
+      showToast('Outlook table copied!');
+      return;
+    }
+  } catch (e) {
+    console.warn('ClipboardItem failed:', e);
+  }
+  showToast('Use .eml or ZIP for best Outlook results');
+}
+
+// ======================== UTILS ========================
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 600);
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+// ======================== INIT ========================
+loadAllFromDB().then(() => {
+  renderAll();
+}).catch(err => {
+  console.error('IndexedDB init failed:', err);
+  renderAll();
+});
+</script>
+</body>
+</html>
