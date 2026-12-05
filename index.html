@@ -13,13 +13,14 @@
   <style>
     :root {
       --bg: #eef2f7;
-      --glass: rgba(255, 255, 255, 0.78);
-      --glass-strong: rgba(255, 255, 255, 0.92);
+      --glass: rgba(255, 255, 255, 0.80);
+      --glass-strong: rgba(255, 255, 255, 0.94);
       --border: rgba(0, 0, 0, 0.09);
       --primary: #0071e3;
       --primary-hover: #005bb5;
       --green: #34c759;
       --red: #ff3b30;
+      --amber: #ff9500;
       --text: #1d1d1f;
       --muted: #6e6e73;
       --radius: 14px;
@@ -42,14 +43,37 @@
 
     /* Side-by-side Desktop Layout */
     .sidebar {
-      width: 450px;
-      min-width: 390px;
+      width: 470px;
+      min-width: 400px;
       background: var(--glass);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border-right: 1px solid var(--border);
-      padding: 18px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Frozen Top Header + Line 1 / Line 2 Switcher (Always Visible) */
+    .sidebar-sticky {
+      flex-shrink: 0;
+      z-index: 100;
+      background: rgba(244, 247, 252, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .sidebar-content {
+      flex: 1;
       overflow-y: auto;
+      padding: 14px 18px 28px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -106,13 +130,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .app-title {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .app-title img {
@@ -120,13 +145,15 @@
       height: 34px;
       border-radius: 8px;
       box-shadow: 0 2px 6px rgba(0, 113, 227, 0.25);
+      flex-shrink: 0;
     }
 
     .app-title h1 {
       margin: 0;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       letter-spacing: -0.2px;
+      white-space: nowrap;
     }
 
     .app-title small {
@@ -135,11 +162,46 @@
       color: var(--muted);
     }
 
-    /* Segmented Line Switcher */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-header {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-zip-header {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 113, 227, 0.28);
+    }
+
+    .btn-zip-header:hover { background: var(--primary-hover); }
+
+    .btn-preview-header {
+      background: rgba(0, 113, 227, 0.12);
+      color: var(--primary);
+    }
+
+    .btn-preview-header:hover { background: rgba(0, 113, 227, 0.2); }
+
+    /* Segmented Line Switcher & Shift Switcher */
     .segmented {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: rgba(118, 118, 128, 0.12);
+      background: rgba(118, 118, 128, 0.14);
       padding: 3px;
       border-radius: 11px;
       gap: 3px;
@@ -148,19 +210,32 @@
     .seg-btn {
       border: none;
       background: transparent;
-      padding: 8px 12px;
+      padding: 8px 10px;
       border-radius: 9px;
       font-size: 14px;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
       transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
 
     .seg-btn.active {
       background: #ffffff;
       color: var(--primary);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.09);
+    }
+
+    .shift-segmented {
+      height: 38px;
+    }
+
+    .shift-segmented .seg-btn {
+      padding: 5px 8px;
+      font-size: 13px;
     }
 
     .card {
@@ -176,6 +251,7 @@
     .row {
       display: flex;
       gap: 10px;
+      align-items: flex-end;
     }
 
     .col {
@@ -193,9 +269,23 @@
       letter-spacing: 0.4px;
     }
 
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .label-hint {
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
     input[type="text"],
     input[type="date"],
-    select {
+    input[type="time"] {
       width: 100%;
       padding: 9px 11px;
       border: 1px solid rgba(0, 0, 0, 0.14);
@@ -205,15 +295,15 @@
       color: var(--text);
       outline: none;
       transition: border-color 0.15s;
+      height: 38px;
     }
 
-    input:focus,
-    select:focus {
+    input:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14);
     }
 
-    /* Supervisor Bubbles */
+    /* Supervisor Bubbles (Multi-Select) */
     .bubble-group {
       display: flex;
       gap: 8px;
@@ -246,13 +336,23 @@
       box-shadow: 0 3px 10px rgba(0, 113, 227, 0.3);
     }
 
-    /* Area Cards */
+    /* Add New Area Input Row */
+    .add-area-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .add-area-row input {
+      flex: 1;
+    }
+
     .area-actions-top {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
     }
 
+    /* Area Cards */
     .area-card {
       background: #ffffff;
       border: 1px solid var(--border);
@@ -260,40 +360,152 @@
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .area-card.missing-photo {
+      border-color: rgba(255, 59, 48, 0.55);
+      box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.12);
     }
 
     .area-card-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .area-name-input {
+      flex: 1;
+      font-weight: 600;
+      font-size: 13.5px !important;
+      height: 36px !important;
+      padding: 6px 10px !important;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f5f5f7;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: #e5e5ea;
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .icon-btn.del {
+      background: rgba(255, 59, 48, 0.1);
+      color: var(--red);
+      border-color: rgba(255, 59, 48, 0.2);
+    }
+
+    .icon-btn.del:hover {
+      background: rgba(255, 59, 48, 0.18);
+    }
+
+    .photo-req-notice {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--red);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Stacked (NOT side-by-side) Upload Boxes */
+    .upload-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .upload-box {
+      border: 1px dashed rgba(0, 113, 227, 0.4);
+      background: rgba(0, 113, 227, 0.03);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .upload-box.nc {
+      border-color: rgba(255, 59, 48, 0.4);
+      background: rgba(255, 59, 48, 0.03);
+    }
+
+    .upload-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    .area-badge {
-      font-size: 11px;
+    .upload-title {
+      font-size: 12px;
       font-weight: 700;
       color: var(--primary);
-      background: rgba(0, 113, 227, 0.1);
-      padding: 3px 8px;
-      border-radius: 999px;
+    }
+
+    .upload-box.nc .upload-title {
+      color: var(--red);
+    }
+
+    .upload-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--primary);
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      margin: 0;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .upload-box.nc .upload-label {
+      background: var(--red);
+    }
+
+    .upload-box input[type="file"] {
+      display: none;
     }
 
     .photo-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
+      gap: 8px;
     }
 
     .thumb-wrap {
       position: relative;
-      width: 58px;
-      height: 58px;
-      border-radius: 7px;
+      width: 68px;
+      height: 68px;
+      border-radius: 8px;
       overflow: hidden;
       border: 1px solid var(--border);
+      background: #fff;
     }
 
     .thumb-wrap img {
@@ -305,58 +517,20 @@
 
     .thumb-del {
       position: absolute;
-      top: 2px;
-      right: 2px;
-      width: 18px;
-      height: 18px;
+      top: 3px;
+      right: 3px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       border: none;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.72);
       color: #fff;
-      font-size: 11px;
+      font-size: 12px;
       line-height: 1;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .upload-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .upload-box {
-      border: 1px dashed rgba(0, 113, 227, 0.35);
-      background: rgba(0, 113, 227, 0.03);
-      border-radius: 9px;
-      padding: 8px;
-      text-align: center;
-    }
-
-    .upload-box.nc {
-      border-color: rgba(255, 59, 48, 0.35);
-      background: rgba(255, 59, 48, 0.03);
-    }
-
-    .upload-label {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--primary);
-      cursor: pointer;
-      margin: 0;
-      text-transform: none;
-      letter-spacing: 0;
-    }
-
-    .upload-box.nc .upload-label {
-      color: var(--red);
-    }
-
-    .upload-box input[type="file"] {
-      display: none;
     }
 
     /* Buttons */
@@ -386,7 +560,7 @@
     .btn-primary:hover { background: var(--primary-hover); }
 
     .btn-secondary {
-      background: rgba(0, 113, 227, 0.1);
+      background: rgba(0, 113, 227, 0.11);
       color: var(--primary);
       padding: 8px 12px;
       font-size: 12px;
@@ -404,27 +578,87 @@
     .btn-danger-sm {
       background: rgba(255, 59, 48, 0.12);
       color: var(--red);
-      padding: 4px 9px;
-      font-size: 11px;
-      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 12px;
+      border-radius: 9px;
     }
 
     .btn-install {
       display: none;
       background: var(--green);
       color: #fff;
-      padding: 6px 11px;
+      padding: 7px 10px;
       font-size: 12px;
       border-radius: 999px;
+    }
+
+    /* Fullscreen Preview Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #f5f5f7;
+      width: 100%;
+      max-width: 960px;
+      max-height: 92vh;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-head {
+      background: #ffffff;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-head-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-paper {
+      background: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
     }
 
     .toast {
       position: fixed;
       bottom: 20px;
       right: 20px;
-      background: rgba(29, 29, 31, 0.92);
+      background: rgba(29, 29, 31, 0.94);
       color: #fff;
-      padding: 10px 16px;
+      padding: 11px 16px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 500;
@@ -432,7 +666,8 @@
       pointer-events: none;
       transform: translateY(10px);
       transition: all 0.2s ease;
-      z-index: 999;
+      z-index: 1000;
+      max-width: 360px;
     }
 
     .toast.show {
@@ -441,10 +676,23 @@
     }
 
     @media (max-width: 960px) {
-      body { flex-direction: column; height: auto; overflow: auto; }
-      .sidebar { width: 100%; min-width: 0; border-right: none; border-bottom: 1px solid var(--border); }
-      .preview-pane { padding: 14px; }
-      .preview-paper { padding: 16px; }
+      body {
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .sidebar {
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+        border-right: none;
+      }
+      .preview-pane {
+        display: none;
+      }
+      .modal-paper {
+        padding: 14px;
+      }
     }
   </style>
 </head>
@@ -452,101 +700,138 @@
 
   <!-- LEFT: CONTROLS -->
   <aside class="sidebar">
-    <div class="app-header">
-      <div class="app-title">
-        <img src="./icon-192.png" alt="App Icon" />
+    <!-- FROZEN TOP HEADER + LINE 1 / LINE 2 SWITCHER -->
+    <div class="sidebar-sticky">
+      <div class="app-header">
+        <div class="app-title">
+          <img src="./icon-192.png" alt="App Icon" />
+          <div>
+            <h1>Bi-Weekly Cleaning</h1>
+            <small>Pioneer Line 1 &amp; Line 2</small>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-header btn-preview-header" onclick="openPreviewModal()" title="Preview Report">
+            &#128065; Preview
+          </button>
+          <button type="button" class="btn-header btn-zip-header" onclick="downloadBothLinesZIP()" title="Download Line 1 & Line 2 .eml + Photo Folders in one ZIP">
+            &#128230; Both (.zip)
+          </button>
+          <button type="button" id="installBtn" class="btn btn-install">Install</button>
+        </div>
+      </div>
+
+      <!-- Always-visible Line 1 / Line 2 Switch -->
+      <div class="segmented">
+        <button type="button" class="seg-btn active" id="tabLine1" onclick="switchLine('Line 1')">Line 1</button>
+        <button type="button" class="seg-btn" id="tabLine2" onclick="switchLine('Line 2')">Line 2</button>
+      </div>
+    </div>
+
+    <!-- SCROLLABLE FORM BODY -->
+    <div class="sidebar-content">
+      <!-- Date, Shift (☀️ D / 🌙 N), Real Time Picker -->
+      <div class="card">
+        <div class="row">
+          <div class="col">
+            <label>Date</label>
+            <input type="date" id="reportDate" onchange="updateField('date', this.value)" />
+          </div>
+          <div class="col">
+            <label>Shift</label>
+            <div class="segmented shift-segmented">
+              <button type="button" class="seg-btn active" id="shiftBtnD" onclick="handleShiftChange('Day shift')">&#9728;&#65039; D</button>
+              <button type="button" class="seg-btn" id="shiftBtnN" onclick="handleShiftChange('Night shift')">&#127769; N</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <label>Inspection Time</label>
+            <input type="time" id="inspectTime" onchange="updateField('time', this.value)" oninput="updateField('time', this.value)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Supervisor Bubbles (Multi-Select with , & ) -->
+      <div class="card">
+        <div class="label-row">
+          <label style="margin:0;">Supervisors on Duty</label>
+          <span class="label-hint" id="supFormattedHint">Chi Hui</span>
+        </div>
+        <div class="bubble-group" id="supervisorBubbles">
+          <button type="button" class="bubble" data-sup="Anson" onclick="toggleSupervisor('Anson')">Anson</button>
+          <button type="button" class="bubble" data-sup="Chi Hui" onclick="toggleSupervisor('Chi Hui')">Chi Hui</button>
+          <button type="button" class="bubble" data-sup="Balaji" onclick="toggleSupervisor('Balaji')">Balaji</button>
+        </div>
+      </div>
+
+      <!-- Line Leaders (Full-Width Stacked so Names Are Fully Visible) -->
+      <div class="card">
+        <label style="margin-bottom:2px;" id="leadersHeading">Line 1 Leaders (Type Manually)</label>
         <div>
-          <h1>Bi-Weekly Cleaning</h1>
-          <small>Pioneer Line 1 &amp; Line 2 Report</small>
-        </div>
-      </div>
-      <button type="button" id="installBtn" class="btn btn-install">Install App</button>
-    </div>
-
-    <!-- Line 1 / Line 2 Switch -->
-    <div class="segmented">
-      <button type="button" class="seg-btn active" id="tabLine1" onclick="switchLine('Line 1')">Line 1</button>
-      <button type="button" class="seg-btn" id="tabLine2" onclick="switchLine('Line 2')">Line 2</button>
-    </div>
-
-    <!-- Shift, Date, Time -->
-    <div class="card">
-      <div class="row">
-        <div class="col">
-          <label>Date</label>
-          <input type="date" id="reportDate" onchange="updateField('date', this.value)" />
-        </div>
-        <div class="col">
-          <label>Shift</label>
-          <select id="shiftSelect" onchange="handleShiftChange(this.value)">
-            <option value="Day shift">Day shift (1st)</option>
-            <option value="Night shift">Night shift (2nd)</option>
-          </select>
-        </div>
-      </div>
-      <div class="row">
-        <div class="col">
-          <label>Inspection Time</label>
-          <input type="text" id="inspectTime" placeholder="07:30 PM" oninput="updateField('time', this.value)" />
-        </div>
-      </div>
-    </div>
-
-    <!-- Supervisor Bubbles -->
-    <div class="card">
-      <label style="margin-bottom:2px;">Supervisor on Duty</label>
-      <div class="bubble-group" id="supervisorBubbles">
-        <button type="button" class="bubble" data-sup="Anson" onclick="selectSupervisor('Anson')">Anson</button>
-        <button type="button" class="bubble" data-sup="Chi Hui" onclick="selectSupervisor('Chi Hui')">Chi Hui</button>
-        <button type="button" class="bubble" data-sup="Balaji" onclick="selectSupervisor('Balaji')">Balaji</button>
-      </div>
-    </div>
-
-    <!-- Line Leaders (Manual Typing) -->
-    <div class="card">
-      <label style="margin-bottom:2px;" id="leadersHeading">Line 1 Leaders (Type Manually)</label>
-      <div class="row">
-        <div class="col">
           <label>Level 1</label>
-          <input type="text" id="leaderL1" placeholder="Type Level 1 leader(s)" oninput="updateField('leaderL1', this.value)" />
+          <input type="text" id="leaderL1" placeholder="Type Level 1 leader name(s)" oninput="updateField('leaderL1', this.value)" />
         </div>
-        <div class="col">
+        <div>
           <label>Level 2</label>
-          <input type="text" id="leaderL2" placeholder="Type Level 2 leader(s)" oninput="updateField('leaderL2', this.value)" />
+          <input type="text" id="leaderL2" placeholder="Type Level 2 leader name(s)" oninput="updateField('leaderL2', this.value)" />
         </div>
       </div>
-    </div>
 
-    <!-- Production Areas -->
-    <div class="card">
-      <label style="margin-bottom:2px;">Production Areas</label>
-      <div class="area-actions-top">
-        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="addDefaultAreas()">+ Add All Default Areas</button>
-        <button type="button" class="btn btn-ghost" onclick="addArea()">+ Add Area</button>
-        <button type="button" class="btn btn-danger-sm" onclick="clearAreas()">Clear</button>
+      <!-- Production Areas -->
+      <div class="card">
+        <label style="margin-bottom:2px;">Production Areas</label>
+        <!-- Name Before Creating -->
+        <div class="add-area-row">
+          <input type="text" id="newAreaNameInput" placeholder="Enter area name to add..." onkeydown="if(event.key==='Enter'){event.preventDefault();addNamedArea();}" />
+          <button type="button" class="btn btn-secondary" onclick="addNamedArea()">+ Add Area</button>
+        </div>
+        <div class="area-actions-top">
+          <button type="button" class="btn btn-secondary" style="flex:1;" onclick="addDefaultAreas()">+ Add All Default Areas</button>
+          <button type="button" class="btn btn-danger-sm" onclick="clearAreas()">Clear All</button>
+        </div>
+        <div id="areasList" style="display:flex; flex-direction:column; gap:10px; margin-top:4px;"></div>
       </div>
-      <div id="areasList" style="display:flex; flex-direction:column; gap:10px; margin-top:4px;"></div>
-    </div>
 
-    <!-- Export Actions -->
-    <div style="display:flex; flex-direction:column; gap:8px;">
-      <button type="button" class="btn btn-primary" onclick="downloadEML()">
-        Download Outlook Draft (.eml)
-      </button>
-      <div class="row">
-        <button type="button" class="btn btn-ghost col" onclick="copySubject()">Copy Subject</button>
-        <button type="button" class="btn btn-ghost col" onclick="copyRichHTML()">Copy Report Body</button>
+      <!-- Export Actions -->
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="btn btn-primary" id="downloadSingleBtn" onclick="downloadEML()">
+          Download Line 1 Draft (.eml)
+        </button>
+        <div class="row">
+          <button type="button" class="btn btn-ghost col" onclick="openPreviewModal()">&#128065; Preview</button>
+          <button type="button" class="btn btn-ghost col" onclick="copySubject()">Copy Subject</button>
+          <button type="button" class="btn btn-ghost col" onclick="copyRichHTML()">Copy Body</button>
+        </div>
       </div>
     </div>
   </aside>
 
-  <!-- RIGHT: LIVE PREVIEW -->
+  <!-- RIGHT: LIVE PREVIEW (Desktop) -->
   <main class="preview-pane">
     <div class="preview-bar">
       <div class="subject-text"><span>Subject:</span><span id="subjectPreview" style="color:var(--text); font-weight:600;"></span></div>
+      <button type="button" class="btn btn-secondary" onclick="openPreviewModal()">Full Preview</button>
     </div>
     <div class="preview-paper" id="previewContainer"></div>
   </main>
+
+  <!-- FULLSCREEN PREVIEW MODAL (Desktop & Mobile) -->
+  <div class="modal-backdrop" id="previewModal" onclick="if(event.target===this) closePreviewModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-head-title" id="modalSubjectTitle"></div>
+        <div style="display:flex; gap:8px; flex-shrink:0;">
+          <button type="button" class="btn btn-secondary" onclick="downloadEML()">Download .eml</button>
+          <button type="button" class="btn btn-ghost" onclick="closePreviewModal()">Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-paper" id="modalPreviewContent"></div>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
@@ -577,6 +862,8 @@
       ]
     };
 
+    const SUPERVISOR_ORDER = ["Anson", "Chi Hui", "Balaji"];
+
     const todayISO = () => {
       const d = new Date();
       const tzOffset = d.getTimezoneOffset() * 60000;
@@ -587,8 +874,8 @@
       return {
         date: todayISO(),
         shift: "Day shift",
-        time: "07:30 PM",
-        supervisor: "Chi Hui",
+        time: "19:30",
+        supervisors: ["Chi Hui"],
         leaderL1: "",
         leaderL2: "",
         areas: []
@@ -601,13 +888,41 @@
       "Line 2": createInitialLineState()
     };
 
+    // === TIME CONVERSION HELPERS ===
+    function parseTo24Hour(t) {
+      if (!t) return "19:30";
+      const s = String(t).trim();
+      if (/^\d{2}:\d{2}$/.test(s)) return s;
+      const m = s.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+      if (m) {
+        let h = parseInt(m[1], 10);
+        const min = m[2];
+        const ampm = m[3].toUpperCase();
+        if (ampm === "PM" && h < 12) h += 12;
+        if (ampm === "AM" && h === 12) h = 0;
+        return `${String(h).padStart(2, "0")}:${min}`;
+      }
+      return "19:30";
+    }
+
+    function formatTime12Hour(hhmm) {
+      if (!hhmm) return "";
+      const norm = parseTo24Hour(hhmm);
+      const [hStr, mStr] = norm.split(":");
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12;
+      if (h === 0) h = 12;
+      return `${String(h).padStart(2, "0")}:${mStr} ${ampm}`;
+    }
+
     // === INDEXEDDB PERSISTENCE ===
     const DB_NAME = "BiWeeklyCleaningReportDB";
     const STORE_NAME = "stateStore";
     let db = null;
 
     function openDB() {
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve) => {
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = (e) => {
           e.target.result.createObjectStore(STORE_NAME);
@@ -627,6 +942,17 @@
       }
     }
 
+    function migrateLineState(s) {
+      if (!s) return createInitialLineState();
+      if (!Array.isArray(s.supervisors)) {
+        s.supervisors = s.supervisor ? [s.supervisor] : ["Chi Hui"];
+        delete s.supervisor;
+      }
+      s.time = parseTo24Hour(s.time || (s.shift === "Night shift" ? "07:30" : "19:30"));
+      if (!Array.isArray(s.areas)) s.areas = [];
+      return s;
+    }
+
     function loadState() {
       return new Promise((resolve) => {
         if (!db) return resolve();
@@ -635,7 +961,8 @@
         req.onsuccess = () => {
           if (req.result && req.result.appState) {
             currentLine = req.result.currentLine || "Line 1";
-            appState = Object.assign(appState, req.result.appState);
+            appState["Line 1"] = migrateLineState(req.result.appState["Line 1"]);
+            appState["Line 2"] = migrateLineState(req.result.appState["Line 2"]);
           }
           resolve();
         };
@@ -649,7 +976,7 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
     }
 
     function escapeHtml(str) {
@@ -660,14 +987,29 @@
         .replace(/"/g, "&quot;");
     }
 
+    function sanitizePathPart(str) {
+      return String(str || "Unnamed_Area")
+        .replace(/[<>:"/\\|?*]+/g, "_")
+        .replace(/\s+/g, " ")
+        .trim() || "Unnamed_Area";
+    }
+
     function formatDateDDMMYYYY(iso) {
       if (!iso) return "";
       const [y, m, d] = iso.split("-");
       return `${d}.${m}.${y}`;
     }
 
-    function getState() {
-      return appState[currentLine];
+    function formatSupervisors(list) {
+      const arr = Array.isArray(list) ? list.filter(Boolean) : [];
+      if (arr.length === 0) return "-";
+      if (arr.length === 1) return arr[0];
+      if (arr.length === 2) return `${arr[0]} & ${arr[1]}`;
+      return `${arr.slice(0, -1).join(", ")} & ${arr[arr.length - 1]}`;
+    }
+
+    function getState(lineName = currentLine) {
+      return appState[lineName];
     }
 
     // === UI ACTIONS ===
@@ -675,6 +1017,7 @@
       currentLine = line;
       document.getElementById("tabLine1").classList.toggle("active", line === "Line 1");
       document.getElementById("tabLine2").classList.toggle("active", line === "Line 2");
+      document.getElementById("downloadSingleBtn").textContent = `Download ${line} Draft (.eml)`;
       syncControlsFromState();
       renderAreasList();
       renderPreview();
@@ -684,14 +1027,17 @@
     function syncControlsFromState() {
       const s = getState();
       document.getElementById("reportDate").value = s.date || todayISO();
-      document.getElementById("shiftSelect").value = s.shift || "Day shift";
-      document.getElementById("inspectTime").value = s.time || "07:30 PM";
+      document.getElementById("shiftBtnD").classList.toggle("active", s.shift !== "Night shift");
+      document.getElementById("shiftBtnN").classList.toggle("active", s.shift === "Night shift");
+      document.getElementById("inspectTime").value = parseTo24Hour(s.time);
       document.getElementById("leaderL1").value = s.leaderL1 || "";
       document.getElementById("leaderL2").value = s.leaderL2 || "";
       document.getElementById("leadersHeading").textContent = `${currentLine} Leaders (Type Manually)`;
+      const activeSet = new Set(s.supervisors || []);
       document.querySelectorAll("#supervisorBubbles .bubble").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.sup === s.supervisor);
+        btn.classList.toggle("active", activeSet.has(btn.dataset.sup));
       });
+      document.getElementById("supFormattedHint").textContent = formatSupervisors(s.supervisors);
     }
 
     function updateField(field, value) {
@@ -703,32 +1049,48 @@
     function handleShiftChange(val) {
       const s = getState();
       s.shift = val;
-      if (val === "Day shift" && (!s.time || s.time === "07:30 AM")) s.time = "07:30 PM";
-      if (val === "Night shift" && (!s.time || s.time === "07:30 PM")) s.time = "07:30 AM";
-      document.getElementById("inspectTime").value = s.time;
+      if (val === "Day shift" && (!s.time || s.time === "07:30")) s.time = "19:30";
+      if (val === "Night shift" && (!s.time || s.time === "19:30")) s.time = "07:30";
+      syncControlsFromState();
       renderPreview();
       saveState();
     }
 
-    function selectSupervisor(name) {
-      getState().supervisor = name;
-      document.querySelectorAll("#supervisorBubbles .bubble").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.sup === name);
-      });
+    function toggleSupervisor(name) {
+      const s = getState();
+      if (!Array.isArray(s.supervisors)) s.supervisors = [];
+      const idx = s.supervisors.indexOf(name);
+      if (idx >= 0) {
+        s.supervisors.splice(idx, 1);
+      } else {
+        s.supervisors.push(name);
+      }
+      s.supervisors.sort((a, b) => SUPERVISOR_ORDER.indexOf(a) - SUPERVISOR_ORDER.indexOf(b));
+      syncControlsFromState();
       renderPreview();
       saveState();
     }
 
-    function addArea(name = "") {
+    // Name before creating new area
+    function addNamedArea() {
+      const input = document.getElementById("newAreaNameInput");
+      const name = input.value.trim();
+      if (!name) {
+        input.focus();
+        showToast("Please enter an area name first.");
+        return;
+      }
       getState().areas.push({
         id: Date.now() + Math.random(),
         name,
         confPhotos: [],
         ncPhotos: []
       });
+      input.value = "";
       renderAreasList();
       renderPreview();
       saveState();
+      showToast(`Added "${name}" — please upload photo(s).`);
     }
 
     function addDefaultAreas() {
@@ -770,6 +1132,17 @@
       saveState();
     }
 
+    function moveArea(index, delta) {
+      const areas = getState().areas;
+      const target = index + delta;
+      if (target < 0 || target >= areas.length) return;
+      const [item] = areas.splice(index, 1);
+      areas.splice(target, 0, item);
+      renderAreasList();
+      renderPreview();
+      saveState();
+    }
+
     function updateAreaName(id, val) {
       const area = getState().areas.find(a => a.id === id);
       if (area) area.name = val;
@@ -777,7 +1150,6 @@
       saveState();
     }
 
-    // Compress image to crisp JPEG for fast Outlook .eml loading
     function compressImage(file, maxW = 800, quality = 0.82) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -832,13 +1204,16 @@
       container.innerHTML = "";
 
       if (!areas.length) {
-        container.innerHTML = `<div style="text-align:center; padding:16px; color:var(--muted); font-size:13px;">No areas yet. Click <strong>+ Add All Default Areas</strong> or <strong>+ Add Area</strong>.</div>`;
+        container.innerHTML = `<div style="text-align:center; padding:16px; color:var(--muted); font-size:13px;">No areas yet. Type an area name above or click <strong>+ Add All Default Areas</strong>.</div>`;
         return;
       }
 
       areas.forEach((area, index) => {
+        const totalPhotos = area.confPhotos.length + area.ncPhotos.length;
+        const missingPhoto = totalPhotos === 0;
         const card = document.createElement("div");
-        card.className = "area-card";
+        card.className = "area-card" + (missingPhoto ? " missing-photo" : "");
+        card.dataset.areaId = area.id;
 
         const confThumbs = area.confPhotos.map((src, i) => `
           <div class="thumb-wrap">
@@ -856,23 +1231,31 @@
 
         card.innerHTML = `
           <div class="area-card-head">
-            <span class="area-badge">Area ${index + 1}</span>
-            <button type="button" class="btn btn-danger-sm" onclick="removeArea(${area.id})">Remove</button>
+            <input type="text" class="area-name-input" placeholder="Production Area Name" value="${escapeHtml(area.name)}" oninput="updateAreaName(${area.id}, this.value)" />
+            <button type="button" class="icon-btn" title="Move Up" onclick="moveArea(${index}, -1)" ${index === 0 ? "disabled" : ""}>&#9650;</button>
+            <button type="button" class="icon-btn" title="Move Down" onclick="moveArea(${index}, 1)" ${index === areas.length - 1 ? "disabled" : ""}>&#9660;</button>
+            <button type="button" class="icon-btn del" title="Delete Area" onclick="removeArea(${area.id})">&#128465;</button>
           </div>
-          <input type="text" placeholder="Production Area Name" value="${escapeHtml(area.name)}" oninput="updateAreaName(${area.id}, this.value)" />
-          <div class="upload-row">
+          ${missingPhoto ? `<div class="photo-req-notice">&#9888;&#65039; Photo required: add at least 1 photo for this area</div>` : ""}
+          <div class="upload-stack">
             <div class="upload-box">
-              <label class="upload-label">
-                + Conformance (${area.confPhotos.length})
-                <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(${area.id}, 'conf', this.files)" />
-              </label>
+              <div class="upload-header">
+                <span class="upload-title">Conformance Photos (${area.confPhotos.length})</span>
+                <label class="upload-label">
+                  + Add Photos
+                  <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(${area.id}, 'conf', this.files)" />
+                </label>
+              </div>
               ${confThumbs ? `<div class="photo-grid">${confThumbs}</div>` : ""}
             </div>
             <div class="upload-box nc">
-              <label class="upload-label">
-                + Non-Conf (${area.ncPhotos.length})
-                <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(${area.id}, 'nc', this.files)" />
-              </label>
+              <div class="upload-header">
+                <span class="upload-title">Non-Conformance Photos (${area.ncPhotos.length})</span>
+                <label class="upload-label">
+                  + Add Photos
+                  <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(${area.id}, 'nc', this.files)" />
+                </label>
+              </div>
               ${ncThumbs ? `<div class="photo-grid">${ncThumbs}</div>` : ""}
             </div>
           </div>
@@ -881,25 +1264,43 @@
       });
     }
 
-    // === EMAIL SUBJECT & HTML BUILDER ===
-    function getSubject() {
-      const s = getState();
-      const dateStr = formatDateDDMMYYYY(s.date);
-      return `${currentLine}: Bi Weekly Cleaning Inspection Report at Pioneer - (${dateStr} - ${s.shift})`;
+    // === PHOTO VALIDATION (Photos are must once area is added) ===
+    function validateLinePhotos(lineName) {
+      const s = getState(lineName);
+      const missing = s.areas.filter(a => (a.confPhotos.length + a.ncPhotos.length) === 0);
+      if (missing.length > 0) {
+        if (currentLine !== lineName) switchLine(lineName);
+        const firstCard = document.querySelector(`.area-card[data-area-id="${missing[0].id}"]`);
+        if (firstCard) firstCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        const names = missing.slice(0, 2).map(a => a.name || "Unnamed Area").join(", ");
+        const extra = missing.length > 2 ? ` (+${missing.length - 2} more)` : "";
+        showToast(`${lineName}: Photos required for ${names}${extra}`);
+        return false;
+      }
+      return true;
     }
 
-    function buildEmailHTML(useCid = false) {
-      const s = getState();
+    // === EMAIL SUBJECT & HTML BUILDER ===
+    function getSubject(lineName = currentLine) {
+      const s = getState(lineName);
+      const dateStr = formatDateDDMMYYYY(s.date);
+      return `${lineName}: Bi Weekly Cleaning Inspection Report at Pioneer - (${dateStr} - ${s.shift})`;
+    }
+
+    function buildEmailHTML(useCid = false, lineName = currentLine) {
+      const s = getState(lineName);
       const dateStr = formatDateDDMMYYYY(s.date);
       const shiftNum = s.shift === "Day shift" ? "1st" : "2nd";
       const shiftTitle = s.shift === "Day shift" ? "Day Shift" : "Night Shift";
+      const timeFormatted = formatTime12Hour(s.time);
+      const supervisorsText = formatSupervisors(s.supervisors);
       const cidAttachments = [];
       let imgCounter = 1;
 
       const makeImgTag = (dataUrl) => {
         let src = dataUrl;
         if (useCid) {
-          const cid = `photo_${imgCounter++}@cleaningreport`;
+          const cid = `photo_${lineName.replace(/\s+/g, "")}_${imgCounter++}@cleaningreport`;
           const base64 = dataUrl.split(",")[1];
           cidAttachments.push({ cid, base64, filename: `photo_${imgCounter - 1}.jpg` });
           src = `cid:${cid}`;
@@ -933,7 +1334,7 @@
       const html = `
         <div style="font-family:Calibri, Arial, sans-serif; font-size:11pt; color:#000000; line-height:1.45;">
           <p style="margin:0 0 12px 0;">Dear Sirs,</p>
-          <p style="margin:0 0 12px 0;">Please be informed that, below attached is ${shiftTitle} Biweekly Cleaning photographs for ${currentLine}:</p>
+          <p style="margin:0 0 12px 0;">Please be informed that, below attached is ${shiftTitle} Biweekly Cleaning photographs for ${lineName}:</p>
           <p style="margin:0 0 12px 0;"><strong>Date:</strong> ${escapeHtml(dateStr)}</p>
 
           <table cellpadding="0" cellspacing="0" style="border-collapse:collapse; width:460px; max-width:100%; border:1px solid #000000; margin-bottom:16px; font-family:Calibri, Arial, sans-serif; font-size:11pt;">
@@ -943,14 +1344,14 @@
             </tr>
             <tr>
               <td align="center" style="border:1px solid #000000; padding:6px 10px; text-align:center;">${shiftNum}</td>
-              <td align="center" style="border:1px solid #000000; padding:6px 10px; text-align:center;">${escapeHtml(s.time)}</td>
+              <td align="center" style="border:1px solid #000000; padding:6px 10px; text-align:center;">${escapeHtml(timeFormatted)}</td>
             </tr>
             <tr>
               <td align="left" style="border:1px solid #000000; padding:6px 10px; font-weight:bold; background-color:#f2f2f2;">Supervisors on duty</td>
-              <td align="center" style="border:1px solid #000000; padding:6px 10px; text-align:center;">${escapeHtml(s.supervisor)}</td>
+              <td align="center" style="border:1px solid #000000; padding:6px 10px; text-align:center;">${escapeHtml(supervisorsText)}</td>
             </tr>
             <tr>
-              <td rowspan="2" valign="top" align="left" style="vertical-align:top; border:1px solid #000000; padding:6px 10px; font-weight:bold; background-color:#f2f2f2;">${currentLine} leaders</td>
+              <td rowspan="2" valign="top" align="left" style="vertical-align:top; border:1px solid #000000; padding:6px 10px; font-weight:bold; background-color:#f2f2f2;">${lineName} leaders</td>
               <td align="left" style="border:1px solid #000000; padding:6px 10px;"><strong>Level 1:</strong> ${escapeHtml(s.leaderL1 || "-")}</td>
             </tr>
             <tr>
@@ -981,22 +1382,45 @@
     }
 
     function renderPreview() {
-      document.getElementById("subjectPreview").textContent = getSubject();
-      document.getElementById("previewContainer").innerHTML = buildEmailHTML(false).html;
+      const subj = getSubject(currentLine);
+      const html = buildEmailHTML(false, currentLine).html;
+      document.getElementById("subjectPreview").textContent = subj;
+      document.getElementById("previewContainer").innerHTML = html;
+      if (document.getElementById("previewModal").classList.contains("open")) {
+        document.getElementById("modalSubjectTitle").textContent = subj;
+        document.getElementById("modalPreviewContent").innerHTML = html;
+      }
     }
 
-    // === OUTLOOK-READY .EML EXPORT (multipart/related with CID photos) ===
+    function openPreviewModal() {
+      document.getElementById("modalSubjectTitle").textContent = getSubject(currentLine);
+      document.getElementById("modalPreviewContent").innerHTML = buildEmailHTML(false, currentLine).html;
+      document.getElementById("previewModal").classList.add("open");
+    }
+
+    function closePreviewModal() {
+      document.getElementById("previewModal").classList.remove("open");
+    }
+
+    // === OUTLOOK-READY .EML BUILDER ===
     function wrapBase64(b64) {
       return b64.match(/.{1,76}/g).join("\r\n");
     }
 
-    function downloadEML() {
-      const subject = getSubject();
-      const { html, cidAttachments } = buildEmailHTML(true);
-      const boundary = "----=_NextPart_CleaningReport_" + Date.now();
+    function base64ToBytes(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    function buildEMLForLine(lineName) {
+      const subject = getSubject(lineName);
+      const { html, cidAttachments } = buildEmailHTML(true, lineName);
+      const boundary = "----=_NextPart_CleaningReport_" + lineName.replace(/\s+/g, "") + "_" + Date.now();
       const fullHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>${html}</body></html>`;
 
-      let emlParts = [
+      const emlParts = [
         `Subject: ${subject}`,
         `X-Unsent: 1`,
         `MIME-Version: 1.0`,
@@ -1024,25 +1448,168 @@
       });
 
       emlParts.push(`--${boundary}--`, ``);
+      const safeFile = subject.replace(/[:/\\?*|"<>]/g, "_").trim() + ".eml";
+      return { filename: safeFile, content: emlParts.join("\r\n") };
+    }
 
-      const blob = new Blob([emlParts.join("\r\n")], { type: "message/rfc822" });
+    function downloadEML(lineName = currentLine) {
+      if (!validateLinePhotos(lineName)) return;
+      const { filename, content } = buildEMLForLine(lineName);
+      const blob = new Blob([content], { type: "message/rfc822" });
+      triggerDownload(blob, filename);
+      showToast(`${lineName} Outlook draft (.eml) downloaded!`);
+    }
+
+    // === PURE-JS OFFLINE ZIP BUILDER (Supports both text .eml and binary .jpg photos) ===
+    const CRC32_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function createZipBlob(entries) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      const now = new Date();
+      const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xffff;
+      const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xffff;
+
+      entries.forEach(({ filename, content }) => {
+        const nameBytes = enc.encode(filename);
+        const dataBytes = (content instanceof Uint8Array) ? content : enc.encode(content);
+        const crc = crc32(dataBytes);
+        const size = dataBytes.length;
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lhv = new DataView(lh.buffer);
+        lhv.setUint32(0, 0x04034b50, true);
+        lhv.setUint16(4, 20, true);
+        lhv.setUint16(6, 0x0800, true);
+        lhv.setUint16(8, 0, true);
+        lhv.setUint16(10, dosTime, true);
+        lhv.setUint16(12, dosDate, true);
+        lhv.setUint32(14, crc, true);
+        lhv.setUint32(18, size, true);
+        lhv.setUint32(22, size, true);
+        lhv.setUint16(26, nameBytes.length, true);
+        lhv.setUint16(28, 0, true);
+        lh.set(nameBytes, 30);
+
+        const cd = new Uint8Array(46 + nameBytes.length);
+        const cdv = new DataView(cd.buffer);
+        cdv.setUint32(0, 0x02014b50, true);
+        cdv.setUint16(4, 20, true);
+        cdv.setUint16(6, 20, true);
+        cdv.setUint16(8, 0x0800, true);
+        cdv.setUint16(10, 0, true);
+        cdv.setUint16(12, dosTime, true);
+        cdv.setUint16(14, dosDate, true);
+        cdv.setUint32(16, crc, true);
+        cdv.setUint32(20, size, true);
+        cdv.setUint32(24, size, true);
+        cdv.setUint16(28, nameBytes.length, true);
+        cdv.setUint16(30, 0, true);
+        cdv.setUint16(32, 0, true);
+        cdv.setUint16(34, 0, true);
+        cdv.setUint16(36, 0, true);
+        cdv.setUint32(38, 0, true);
+        cdv.setUint32(42, offset, true);
+        cd.set(nameBytes, 46);
+
+        localParts.push(lh, dataBytes);
+        centralParts.push(cd);
+        offset += lh.length + dataBytes.length;
+      });
+
+      const centralSize = centralParts.reduce((sum, p) => sum + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+    }
+
+    function collectPhotoZipEntries(lineName) {
+      const s = getState(lineName);
+      const entries = [];
+      s.areas.forEach((area, idx) => {
+        const folderName = `${String(idx + 1).padStart(2, "0")}_${sanitizePathPart(area.name)}`;
+        area.confPhotos.forEach((dataUrl, pIdx) => {
+          const b64 = dataUrl.split(",")[1];
+          entries.push({
+            filename: `${lineName} Photos/${folderName}/Conformance/photo_${pIdx + 1}.jpg`,
+            content: base64ToBytes(b64)
+          });
+        });
+        area.ncPhotos.forEach((dataUrl, pIdx) => {
+          const b64 = dataUrl.split(",")[1];
+          entries.push({
+            filename: `${lineName} Photos/${folderName}/Non-Conformance/photo_${pIdx + 1}.jpg`,
+            content: base64ToBytes(b64)
+          });
+        });
+      });
+      return entries;
+    }
+
+    function downloadBothLinesZIP() {
+      if (!validateLinePhotos("Line 1")) return;
+      if (!validateLinePhotos("Line 2")) return;
+
+      const entries = [
+        buildEMLForLine("Line 1"),
+        buildEMLForLine("Line 2"),
+        ...collectPhotoZipEntries("Line 1"),
+        ...collectPhotoZipEntries("Line 2")
+      ];
+
+      const zipBlob = createZipBlob(entries);
+      const dateStr = formatDateDDMMYYYY(getState("Line 1").date || todayISO());
+      const shiftStr = getState("Line 1").shift || "Day shift";
+      const zipName = `Pioneer_BiWeekly_Cleaning_Line1_&_Line2_(${dateStr} - ${shiftStr}).zip`;
+      triggerDownload(zipBlob, zipName);
+      showToast("ZIP downloaded with both .eml drafts & photo folders!");
+    }
+
+    function triggerDownload(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      const safeFile = subject.replace(/[:/\\?*|"<>]/g, "_").trim();
       a.href = url;
-      a.download = `${safeFile}.eml`;
+      a.download = filename;
       a.click();
-      URL.revokeObjectURL(url);
-      showToast("Outlook draft (.eml) downloaded!");
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     async function copySubject() {
-      await navigator.clipboard.writeText(getSubject());
+      await navigator.clipboard.writeText(getSubject(currentLine));
       showToast("Subject copied!");
     }
 
     async function copyRichHTML() {
-      const { html } = buildEmailHTML(false);
+      if (!validateLinePhotos(currentLine)) return;
+      const { html } = buildEmailHTML(false, currentLine);
       try {
         const blobHtml = new Blob([html], { type: "text/html" });
         const blobText = new Blob([document.getElementById("previewContainer").innerText], { type: "text/plain" });

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cleaning-report-v2';
+const CACHE_NAME = 'cleaning-report-v4';
 const ASSETS = [
   './',
   './index.html',
